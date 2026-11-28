@@ -6,8 +6,8 @@ CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "1936436999")
 TARGET_URL = "https://ouo.io/7fQjGb"
 
 def send_tg(text):
+    print("[TG Log]", text)
     if not BOT_TOKEN:
-        print("[TG Log]", text)
         return
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": text}
@@ -51,7 +51,6 @@ with sync_playwright() as p:
 
     print(f"Current page URL: {page.url} | Title: {page.title()}")
 
-    # Loop observasi dan interaksi
     for sec in range(25):
         time.sleep(1)
         cur = page.url
@@ -60,14 +59,13 @@ with sync_playwright() as p:
             print(f"✓ URL berubah ke tujuan luar: {final_url}")
             break
 
-        # Coba klik tombol "Get Link" atau "I'm a human" jika muncul
         try:
             for selector in [
                 "button:has-text('Get Link')",
                 "a:has-text('Get Link')",
                 "#btn-main",
                 "input[value='Get Link']",
-                "button:has-text('I\'m a human')",
+                "button:has-text('I\\'m a human')",
                 "#btn-human",
                 "form[action*='go'] input[type='submit']"
             ]:
@@ -80,7 +78,6 @@ with sync_playwright() as p:
             pass
 
     if not final_url:
-        # Coba cek apakah ada link keluar di DOM
         links = page.evaluate("""() => {
             return Array.from(document.querySelectorAll('a[href]'))
                 .map(a => a.href)
@@ -93,11 +90,9 @@ with sync_playwright() as p:
     browser.close()
 
 if final_url:
-    msg = f"🔗 Link Bersih Tuan Ciro:
-
-{final_url}"
+    msg = "🔗 Link Bersih Tuan Ciro:\n\n" + final_url
 else:
-    msg = f"⚠️ Bypass OUO: Belum berhasil mendapat URL akhir (halaman terakhir: {page.url if 'page' in locals() else 'unknown'})."
+    msg = "⚠️ Bypass OUO: Belum berhasil mendapat URL akhir."
 
 print(msg)
 send_tg(msg)
